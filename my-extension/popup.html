@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Portal Scanner</title>
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&display=swap");
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      :root {
+        --navy: #112b4f;
+        --red: #991b1e;
+        --red-light: #b91c1f;
+        --cream: #f8f5f0;
+        --muted: #8b9bb4;
+        --border: #e2e8f0;
+        --green: #16a34a;
+      }
+
+      body {
+        width: 340px;
+        min-height: 200px;
+        background: var(--cream);
+        font-family: "DM Sans", sans-serif;
+        color: var(--navy);
+        overflow-x: hidden;
+      }
+
+      /* ── Header ── */
+      .header {
+        background: var(--navy);
+        padding: 16px 18px 14px;
+        position: relative;
+        overflow: hidden;
+      }
+      .header::before {
+        content: "";
+        position: absolute;
+        top: -20px;
+        right: -20px;
+        width: 80px;
+        height: 80px;
+        background: rgba(153, 27, 30, 0.3);
+        border-radius: 50%;
+      }
+      .header-top {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 10px;
+      }
+      .logo {
+        width: 32px;
+        height: 32px;
+        background: var(--red);
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 16px;
+        flex-shrink: 0;
+      }
+      .title {
+        font-size: 15px;
+        font-weight: 700;
+        color: white;
+        letter-spacing: -0.3px;
+      }
+      .subtitle {
+        font-size: 11px;
+        color: var(--muted);
+        font-family: "DM Mono", monospace;
+      }
+
+      /* ── Status bar ── */
+      .status-bar {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        background: rgba(255, 255, 255, 0.07);
+        border-radius: 8px;
+        padding: 7px 10px;
+      }
+      .status-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: #22c55e;
+        box-shadow: 0 0 6px #22c55e;
+        flex-shrink: 0;
+        animation: pulse 2s infinite;
+      }
+      .status-dot.offline {
+        background: #ef4444;
+        box-shadow: 0 0 6px #ef4444;
+        animation: none;
+      }
+      @keyframes pulse {
+        0%,
+        100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0.4;
+        }
+      }
+      .status-text {
+        font-size: 11px;
+        color: rgba(255, 255, 255, 0.75);
+        font-family: "DM Mono", monospace;
+      }
+      .last-scan {
+        margin-left: auto;
+        font-size: 10px;
+        color: var(--muted);
+        font-family: "DM Mono", monospace;
+      }
+
+      /* ── Body ── */
+      .body {
+        padding: 14px 16px;
+      }
+
+      .section-label {
+        font-size: 10px;
+        font-weight: 600;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        color: var(--muted);
+        margin-bottom: 10px;
+      }
+
+      /* ── Assignment cards ── */
+      .assignment-list {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .assignment-card {
+        background: white;
+        border-radius: 10px;
+        padding: 11px 13px;
+        border-left: 3px solid var(--red);
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+        animation: slideIn 0.3s ease forwards;
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      .assignment-card.synced {
+        border-left-color: var(--green);
+      }
+
+      @keyframes slideIn {
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .card-subject {
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--muted);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 3px;
+      }
+      .card-name {
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--navy);
+        margin-bottom: 5px;
+        line-height: 1.3;
+      }
+      .card-meta {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .card-deadline {
+        font-size: 11px;
+        color: var(--muted);
+        font-family: "DM Mono", monospace;
+      }
+      .card-badge {
+        font-size: 10px;
+        font-weight: 700;
+        padding: 2px 7px;
+        border-radius: 20px;
+        letter-spacing: 0.3px;
+      }
+      .badge-pending {
+        background: #fee2e2;
+        color: var(--red);
+      }
+      .badge-synced {
+        background: #dcfce7;
+        color: var(--green);
+      }
+
+      /* ── Empty state ── */
+      .empty-state {
+        text-align: center;
+        padding: 28px 16px;
+      }
+      .empty-icon {
+        font-size: 32px;
+        margin-bottom: 8px;
+      }
+      .empty-title {
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--navy);
+        margin-bottom: 4px;
+      }
+      .empty-sub {
+        font-size: 12px;
+        color: var(--muted);
+        line-height: 1.5;
+      }
+
+      /* ── Loading ── */
+      .loading {
+        text-align: center;
+        padding: 28px 16px;
+        color: var(--muted);
+        font-size: 13px;
+      }
+      .spinner {
+        width: 24px;
+        height: 24px;
+        border: 2px solid var(--border);
+        border-top-color: var(--navy);
+        border-radius: 50%;
+        animation: spin 0.8s linear infinite;
+        margin: 0 auto 10px;
+      }
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      /* ── Footer ── */
+      .footer {
+        padding: 10px 16px 14px;
+        display: flex;
+        gap: 8px;
+      }
+      .btn {
+        flex: 1;
+        padding: 8px;
+        border: none;
+        border-radius: 8px;
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+        font-family: "DM Sans", sans-serif;
+        transition: all 0.2s ease;
+      }
+      .btn-primary {
+        background: var(--navy);
+        color: white;
+      }
+      .btn-primary:hover {
+        background: #1a3a63;
+      }
+      .btn-danger {
+        background: #fee2e2;
+        color: var(--red);
+      }
+      .btn-danger:hover {
+        background: #fecaca;
+      }
+
+      /* ── Summary pill ── */
+      .summary {
+        display: flex;
+        gap: 6px;
+        margin-bottom: 12px;
+      }
+      .pill {
+        flex: 1;
+        background: white;
+        border-radius: 8px;
+        padding: 8px 10px;
+        text-align: center;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+      }
+      .pill-number {
+        font-size: 20px;
+        font-weight: 700;
+        line-height: 1;
+        margin-bottom: 2px;
+      }
+      .pill-label {
+        font-size: 10px;
+        color: var(--muted);
+        font-weight: 500;
+      }
+      .pill-red .pill-number {
+        color: var(--red);
+      }
+      .pill-green .pill-number {
+        color: var(--green);
+      }
+      .pill-navy .pill-number {
+        color: var(--navy);
+      }
+
+      .divider {
+        height: 1px;
+        background: var(--border);
+        margin: 0 16px 14px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="header">
+      <div class="header-top">
+        <div class="logo">📚</div>
+        <div>
+          <div class="title">Portal Scanner</div>
+          <div class="subtitle">Assignment Tracker</div>
+        </div>
+      </div>
+      <div class="status-bar">
+        <div class="status-dot" id="serverDot"></div>
+        <span class="status-text" id="serverStatus">Checking server...</span>
+        <span class="last-scan" id="lastScan"></span>
+      </div>
+    </div>
+
+    <div class="body">
+      <div id="content">
+        <div class="loading">
+          <div class="spinner"></div>
+          Loading assignments...
+        </div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="footer">
+      <button class="btn btn-primary" id="openPortal">Open Portal</button>
+      <button class="btn btn-danger" id="clearData">Clear Sync Data</button>
+    </div>
+
+    <script src="popup.js"></script>
+  </body>
+</html>
